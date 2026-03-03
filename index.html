@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Drag & Drop Game</title>
+    <style>
+        body { font-family: 'Courier New', Courier, monospace; background-color: #f4f4f4; padding: 50px; }
+        .container { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #333; }
+        
+        /* Khu vực câu lệnh SQL */
+        .sql-code { font-size: 1.2rem; line-height: 2.5; margin-bottom: 40px; }
+        .keyword { color: black; font-weight: bold; }
+        .table { color: #0070c0; }
+        
+        /* Ô trống để thả vào */
+        .drop-zone {
+            display: inline-block;
+            min-width: 100px;
+            height: 30px;
+            border-bottom: 2px dashed #ccc;
+            margin: 0 5px;
+            vertical-align: middle;
+            text-align: center;
+            line-height: 30px;
+            color: #d93025;
+            font-weight: bold;
+        }
+        .drop-zone.hover { border-bottom-color: #0070c0; background: #eef; }
+        .drop-zone.correct { border-bottom: none; color: #d93025; }
+
+        /* Danh sách các từ để kéo */
+        .drag-items { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; margin-top: 20px; }
+        .drag-item {
+            padding: 8px 15px;
+            background: #fff;
+            border: 1px solid #d93025;
+            color: #d93025;
+            border-radius: 5px;
+            cursor: grab;
+            font-weight: bold;
+            user-select: none;
+        }
+        .drag-item:active { cursor: grabbing; opacity: 0.6; }
+        .drag-item.hidden { display: none; }
+
+        .success-msg { display: none; text-align: center; color: green; font-weight: bold; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Trò chơi: Hoàn thiện câu lệnh SQL</h2>
+    <p style="text-align: center;">Kéo các tên cột màu đỏ bên dưới vào đúng vị trí tương ứng!</p>
+
+    <div class="sql-code">
+        <span class="keyword">SELECT</span> <span class="table">banthuam</span>.<div class="drop-zone" data-answer="idBanthuam"></div>, 
+        <span class="table">bannhac</span>.<div class="drop-zone" data-answer="tenBannhac"></div>, 
+        <span class="table">bannhac</span>.<div class="drop-zone" data-answer="tenTheloai"></div>, <br>
+        <span class="table">nhacsi</span>.<div class="drop-zone" data-answer="tenNhacsi"></div>, 
+        <span class="table">casi</span>.<div class="drop-zone" data-answer="tenCasi"></div> <br>
+        <span class="keyword">FROM</span> <span class="table">banthuam</span> <br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">INNER JOIN</span> <span class="table">bannhac</span> <span class="keyword">ON</span> 
+        <span class="table">banthuam</span>.<div class="drop-zone" data-answer="idBannhac"></div> = 
+        <span class="table">bannhac</span>.<div class="drop-zone" data-answer="idBannhac"></div> <br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">INNER JOIN</span> <span class="table">casi</span> <span class="keyword">ON</span> 
+        <span class="table">banthuam</span>.<div class="drop-zone" data-answer="idCasi"></div> = 
+        <span class="table">casi</span>.<div class="drop-zone" data-answer="idCasi"></div> <br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">INNER JOIN</span> <span class="table">nhacsi</span> <span class="keyword">ON</span> 
+        <span class="table">bannhac</span>.<div class="drop-zone" data-answer="idNhacsi"></div> = 
+        <span class="table">nhacsi</span>.<div class="drop-zone" data-answer="idNhacsi"></div>;
+    </div>
+
+    <hr>
+
+    <div class="drag-items" id="dragItems">
+        </div>
+
+    <div id="success" class="success-msg">🎉 Xuất sắc! Bạn đã hoàn thành câu lệnh SQL!</div>
+</div>
+
+<script>
+    const items = [
+        "idBanthuam", "tenBannhac", "tenTheloai", "tenNhacsi", "tenCasi",
+        "idBannhac", "idBannhac", "idCasi", "idCasi", "idNhacsi", "idNhacsi"
+    ];
+
+    const dragItemsContainer = document.getElementById('dragItems');
+    const dropZones = document.querySelectorAll('.drop-zone');
+    let draggedItem = null;
+
+    // Trộn ngẫu nhiên danh sách
+    items.sort(() => Math.random() - 0.5).forEach(text => {
+        const div = document.createElement('div');
+        div.className = 'drag-item';
+        div.draggable = true;
+        div.innerText = text;
+        div.addEventListener('dragstart', () => { draggedItem = div; });
+        dragItemsContainer.appendChild(div);
+    });
+
+    // Xử lý thả vào
+    dropZones.forEach(zone => {
+        zone.addEventListener('dragover', e => e.preventDefault());
+        zone.addEventListener('dragenter', function() { this.classList.add('hover'); });
+        zone.addEventListener('dragleave', function() { this.classList.remove('hover'); });
+
+        zone.addEventListener('drop', function() {
+            this.classList.remove('hover');
+            if (draggedItem && draggedItem.innerText === this.dataset.answer) {
+                this.innerText = draggedItem.innerText;
+                this.classList.add('correct');
+                draggedItem.remove(); // Xóa khỏi danh sách chờ
+                checkWin();
+            } else {
+                alert("Sai rồi! Thử lại nhé.");
+            }
+        });
+    });
+
+    function checkWin() {
+        const remaining = document.querySelectorAll('.drag-item').length;
+        if (remaining === 0) {
+            document.getElementById('success').style.display = 'block';
+        }
+    }
+</script>
+
+</body>
+</html>
